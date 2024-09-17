@@ -90,8 +90,37 @@ public record LeagueCreateRequest(
 ### 객체의 불변성 여부 
 Dto 객체를 불변성으로 만들기 위해서는 setter를 사용하지 않는 방법이 있지만 메서드를 통해서 변경이 가능하다. 
 만약 객체의 불변성을 보장하고 객체의 값이 변하지 않는 것이 더 나은 선택이라면 Record 타입의 객체도 좋은 것 같다. 
+```java
+public record Person(String name, int age) {
+    // 생성자에서 유효성 검사 가능
+    public Person {
+        if (age < 0) {
+            throw new IllegalArgumentException("Age cannot be negative.");
+        }
+    }
+}
 
+//객체의 불변성 보장
+public class Main {
+    public static void main(String[] args) {
+        Person person = new Person("Alice", 30);
 
+        // 값 읽기
+        System.out.println(person.name());  // 출력: Alice
+        System.out.println(person.age());   // 출력: 30
+
+        // person의 필드를 수정하려고 하면 오류 발생 (불변성 보장)
+        // person.name = "Bob";  // 컴파일 오류
+
+        // 새로운 객체를 생성해서 수정된 값을 할당해야 함
+        Person updatedPerson = new Person("Bob", 35);
+
+        System.out.println(updatedPerson.name());  // 출력: Bob
+        System.out.println(updatedPerson.age());   // 출력: 35
+    }
+}
+
+```
 ## 우리의 스타일은?
 아직 까지는 Dto의 객체의 값을 변경시키거나 값을 재할당하는 일은 없다. 
 객체의 불변성을 보장하면서 정적팩토리 메서드를 사용해야 한다면 Record 타입을 고려해보는 것이 어떨까?
